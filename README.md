@@ -22,7 +22,7 @@ scripts/
 layouts/
   fokus.js  cosmic.js  deepin.js  klassisch.js
 app/                       Kirigami-App „Desktop Studio“ (Python + PySide6), siehe app/README.md
-docs/                      Vorschaubilder
+docs/                      Testanleitung (TESTEN.md), Vorschaubilder
 ```
 
 ## Schnellstart
@@ -40,6 +40,8 @@ cd ~/Linux/scripts
 
 Alle Skripte laufen als normaler Benutzer und fragen `sudo` nur bei Bedarf ab.
 `colloid-nord-setup.sh` legt vorher einen Snapper-Snapshot an, wenn Snapper eingerichtet ist.
+
+Für den ersten Test der App: Schritt für Schritt mit Checkliste in [docs/TESTEN.md](docs/TESTEN.md).
 
 ## Layouts
 

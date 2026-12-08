@@ -10,6 +10,8 @@ Kleine Kirigami-App (Python + PySide6), die die Skripte aus `../scripts/` unter 
 
 ## Starten
 
+Ausführliche Testanleitung mit Checkliste: [../docs/TESTEN.md](../docs/TESTEN.md)
+
 ```bash
 cd ~/Linux/app
 ./install-local.sh     # installiert fehlende Pakete und legt einen Starter im Menü an
