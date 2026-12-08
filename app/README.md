@@ -1,9 +1,46 @@
-# App (in Arbeit)
+# Nord Desk – App
 
-Kleine Kirigami-App (Python + PySide6), die die Skripte unter einer Oberfläche bündelt:
+Kleine Kirigami-App (Python + PySide6), die die Skripte aus `../scripts/` unter einer Oberfläche bündelt.
 
-1. **Wallpaper** – Vorschau, Auswahl, Desktop + Sperrbildschirm + SDDM
-2. **Layout** – Vorlagen aus `../layouts/` anwenden, sichern, wiederherstellen
-3. **Theme** – Colloid/SilentSDDM einrichten; Root-Aktionen über einen Polkit-Helper mit fest definierten Befehlen
+| Seite      | Stand        | Was sie tut                                                             |
+|------------|--------------|-------------------------------------------------------------------------|
+| Wallpaper  | funktioniert | Vorschau der Arch-Wallpaper in 32:9, eigenes Bild, Desktop + Sperrbildschirm + SDDM |
+| Layout     | funktioniert | Layouts aus `../layouts/` anwenden, „Rückgängig“ spielt die letzte Sicherung zurück |
+| Theme      | Platzhalter  | folgt in Schritt 6 mit eigenem Polkit-Helper                            |
 
-Verpackt wird später per `PKGBUILD`.
+## Starten
+
+```bash
+cd ~/Linux/app
+./install-local.sh     # installiert fehlende Pakete und legt einen Starter im Menü an
+./nord-desk            # oder direkt aus dem Terminal starten
+```
+
+Benötigte Pakete (alle aus den Arch-Quellen): `pyside6`, `kirigami`, `qqc2-desktop-style`,
+`ksshaskpass`, `imagemagick`.
+Wichtig: PySide6 aus **pacman** verwenden, nicht aus pip – nur die Arch-Version findet die
+Kirigami-Module des Systems.
+
+## Wie es funktioniert
+
+- Die Oberfläche (`nord_desk/qml/`) ruft Python-Backends auf (`wallpaper.py`, `layout.py`).
+- Die Backends starten die bekannten Skripte und zeigen deren Ausgabe im Protokoll an.
+- Braucht ein Skript `sudo`, fragt **ksshaskpass** das Passwort im KDE-Dialog ab.
+- Die Wallpaper-Auswahl kommt direkt aus dem `CATALOG` in `scripts/ultrawide-wallpaper.sh`:
+  ein neuer Eintrag dort erscheint automatisch in der App.
+- Vorschaubilder landen in `~/.cache/nord-desk/thumbs/`.
+
+## Aufbau
+
+```
+app/
+  nord-desk            Starter (Python-Modul aus dem Repo)
+  install-local.sh     Abhängigkeiten + Menüeintrag
+  nord_desk/
+    main.py            Qt-Anwendung, lädt qml/Main.qml
+    runner.py          führt Skripte aus, sudo über askpass
+    wallpaper.py       Katalog, Vorschaubilder, Aufruf ultrawide-wallpaper.sh
+    layout.py          Layout-Liste, Aufruf apply-layout.sh
+    paths.py           Pfade (NORD_DESK_ROOT für ein späteres Paket)
+    qml/               Main, WallpaperPage, LayoutPage, ThemePage, LogView
+```

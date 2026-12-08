@@ -1,0 +1,5 @@
+#!/bin/sh
+# Startet Nord Desk direkt aus dem Repo.
+here="$(dirname "$(readlink -f "$0")")"
+export PYTHONPATH="${here}${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m nord_desk "$@"

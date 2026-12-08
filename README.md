@@ -21,7 +21,7 @@ scripts/
   apply-layout.sh          Plasma-Layout anwenden, sichern, wiederherstellen
 layouts/
   fokus.js  cosmic.js  deepin.js  klassisch.js
-app/                       Kirigami-App (Python + PySide6) – in Arbeit
+app/                       Kirigami-App „Nord Desk“ (Python + PySide6), siehe app/README.md
 docs/                      Vorschaubilder
 ```
 
