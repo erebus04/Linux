@@ -8,7 +8,8 @@ Kirigami.ScrollablePage {
 
     title: "Layout"
 
-    property string selected: "fokus"
+    // Vorauswahl: auf MikOS das MikOS-Standardlayout, sonst "Fokus"
+    property string selected: mikosBackend.active ? "mikos" : "fokus"
     readonly property bool busy: layoutBackend.runner.busy
 
     actions: [
@@ -36,6 +37,7 @@ Kirigami.ScrollablePage {
             type: Kirigami.MessageType.Information
             text: "Vor jedem Wechsel wird das aktuelle Layout automatisch gesichert. "
                   + "„Rückgängig“ spielt die letzte Sicherung zurück."
+                  + (mikosBackend.active ? " Auf MikOS zeigt der Startknopf in allen Layouts das MikOS-Logo." : "")
         }
 
         Repeater {

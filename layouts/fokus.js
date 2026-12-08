@@ -2,6 +2,10 @@
 // Schmale Leiste oben (Menü, Arbeitsflächen, Uhr mittig, Tray), Dock unten blendet aus.
 // Maximale Fensterhöhe für das Zonen-Layout 25/50/25.
 // Anwenden: scripts/apply-layout.sh fokus
+// START_ICON wird auf MikOS durch das MikOS-Logo ersetzt (apply-layout.sh).
+
+// Icon des Startknopfs
+var START_ICON = "start-here-kde-symbolic";
 
 panels().forEach(function (p) { p.remove(); });
 
@@ -13,7 +17,7 @@ top.floating = false;
 
 var menu = top.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "start-here-kde-symbolic");
+menu.writeConfig("icon", START_ICON);
 
 top.addWidget("org.kde.plasma.pager");
 top.addWidget("org.kde.plasma.panelspacer");

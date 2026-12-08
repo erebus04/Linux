@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from . import paths
+from . import mikos, paths
 from .runner import ScriptRunner
 
 SCRIPT = paths.SCRIPTS_DIR / "apply-layout.sh"
@@ -10,6 +10,11 @@ SCRIPT = paths.SCRIPTS_DIR / "apply-layout.sh"
 
 def read_layouts() -> list[dict]:
     items = []
+    values = mikos.defaults()
+    if values:
+        items.append({"name": "mikos", "title": "MikOS-Standard",
+                      "description": "Leisten wie nach der Installation von MikOS "
+                                     f"({values.get('LAYOUT_COMMAND', 'mikos-look --layout')})."})
     for js in sorted(paths.LAYOUTS_DIR.glob("*.js")):
         lines = js.read_text(encoding="utf-8").splitlines()
         title = lines[0].lstrip("/ ").split("–")[0].replace("Layout", "").strip(' "') if lines else js.stem

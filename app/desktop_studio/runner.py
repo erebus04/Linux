@@ -73,6 +73,12 @@ class ScriptRunner(QObject):
             self._log = ""
             self.logChanged.emit()
 
+    def message(self, text: str) -> None:
+        """Zeigt eine Meldung im Protokoll, ohne ein Skript zu starten."""
+        if self._proc is None:
+            self._log = text if text.endswith("\n") else text + "\n"
+            self.logChanged.emit()
+
     def start(self, program: Path, args: list[str]) -> bool:
         if self._proc is not None:
             return False

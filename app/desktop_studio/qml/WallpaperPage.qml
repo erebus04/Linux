@@ -9,10 +9,13 @@ Kirigami.ScrollablePage {
 
     title: "Wallpaper"
 
-    property string selected: "small"   // Vorauswahl: passt am besten zu Nord
+    // Vorauswahl: auf MikOS die MikOS-Vorgabe, sonst "small" (passt am besten zu Nord)
+    property string selected: wallpaperBackend.mikos ? "mikos" : "small"
     property string customPath: ""
     readonly property string target: customPath !== "" ? customPath : selected
     readonly property bool busy: wallpaperBackend.runner.busy
+    // Auf MikOS gehört der Anmeldebildschirm dem Paket mikos-sddm
+    readonly property bool sddmAllowed: !wallpaperBackend.mikos
 
     actions: [
         Kirigami.Action {
@@ -25,14 +28,23 @@ Kirigami.ScrollablePage {
             text: "Anwenden"
             icon.name: "dialog-ok-apply"
             enabled: !page.busy && page.target !== ""
-                     && (desktopBox.checked || lockBox.checked || sddmBox.checked)
+                     && (desktopBox.checked || lockBox.checked || (page.sddmAllowed && sddmBox.checked))
             onTriggered: wallpaperBackend.apply(page.target, desktopBox.checked, lockBox.checked,
-                                                sddmBox.checked, blurSlider.value, dimSlider.value)
+                                                page.sddmAllowed && sddmBox.checked,
+                                                blurSlider.value, dimSlider.value)
         }
     ]
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: wallpaperBackend.mikos
+            type: Kirigami.MessageType.Information
+            text: "MikOS: Der Anmeldebildschirm gehört zu MikOS und bleibt unverändert. "
+                  + "Desktop und Sperrbildschirm kannst du frei wählen – „mikos“ ist die Vorgabe."
+        }
 
         Kirigami.InlineMessage {
             Layout.fillWidth: true
@@ -134,11 +146,13 @@ Kirigami.ScrollablePage {
             }
             QQC2.CheckBox {
                 id: sddmBox
+                visible: page.sddmAllowed
                 text: "Anmeldebildschirm (SilentSDDM)"
-                checked: true
+                checked: page.sddmAllowed
             }
             RowLayout {
                 Kirigami.FormData.label: "Weichzeichner im Login:"
+                visible: page.sddmAllowed
                 enabled: sddmBox.checked
                 QQC2.Slider {
                     id: blurSlider
@@ -149,6 +163,7 @@ Kirigami.ScrollablePage {
             }
             RowLayout {
                 Kirigami.FormData.label: "Abdunkeln im Login:"
+                visible: page.sddmAllowed
                 enabled: sddmBox.checked
                 QQC2.Slider {
                     id: dimSlider

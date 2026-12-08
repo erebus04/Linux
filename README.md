@@ -43,7 +43,7 @@ Alle Skripte laufen als normaler Benutzer und fragen `sudo` nur bei Bedarf ab.
 
 Für den ersten Test der App: Schritt für Schritt mit Checkliste in [docs/TESTEN.md](docs/TESTEN.md).
 
-**MikOS:** Auf einem MikOS-System gibt MikOS die Grundeinstellungen vor; die App darf dort nichts verbiegen. Was dafür vor dem ersten MikOS-Release abzugleichen ist, steht in [docs/MIKOS-ABGLEICH.md](docs/MIKOS-ABGLEICH.md).
+**MikOS:** Auf einem MikOS-System gibt MikOS die Grundeinstellungen vor (`/usr/share/mikos/defaults.conf`, Regeln in `docs/VORGABEN.md` im mikos-Repo). App und Skripte erkennen das und verbiegen dort nichts: kein Eingriff in den Anmeldebildschirm, keine eigenen Theme-Kopien, Rückweg zur Vorgabe nur über die MikOS-Befehle. Details in [docs/MIKOS-ABGLEICH.md](docs/MIKOS-ABGLEICH.md).
 
 ## Layouts
 

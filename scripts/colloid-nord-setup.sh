@@ -15,6 +15,7 @@
 #    ./colloid-nord-setup.sh --help
 #
 #  Das Skript ist wiederholbar: Repos werden bei erneutem Lauf aktualisiert.
+#  Auf MikOS bricht es ab: dort kommt das Design aus den MikOS-Paketen (mikos-look).
 # =============================================================================
 set -Eeuo pipefail
 
@@ -46,7 +47,7 @@ WARNINGS=()
 trap 'printf "%s  ✘ Fehler in Zeile %s: %s%s\n" "${C_R}" "${LINENO}" "${BASH_COMMAND}" "${C_0}" >&2' ERR
 
 usage() {
-  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -101,6 +102,13 @@ qdbus_cmd() { if have qdbus6; then echo qdbus6; elif have qdbus; then echo qdbus
 # ----------------------------------------------------------------------------
 step "Vorprüfungen"
 [[ $EUID -ne 0 ]] || die "Bitte als normaler Benutzer starten (sudo wird bei Bedarf abgefragt)."
+# Auf MikOS kommt das Design aus den MikOS-Paketen. Eigene Colloid-Kopien im Benutzerprofil
+# und eine zweite SDDM-Konfiguration würden sie überdecken (Regeln: docs/VORGABEN.md im mikos-Repo).
+MIKOS_DEFAULTS="${DESKTOP_STUDIO_MIKOS_DEFAULTS:-/usr/share/mikos/defaults.conf}"
+if [[ -r "$MIKOS_DEFAULTS" ]]; then
+  apply_cmd="$(sed -n 's/^[[:space:]]*APPLY_COMMAND="\{0,1\}\([^"]*\)"\{0,1\}[[:space:]]*$/\1/p' "$MIKOS_DEFAULTS" | tail -n1)"
+  die "MikOS erkannt – Design und Anmeldebildschirm kommen aus den MikOS-Paketen. Dieses Skript würde sie überdecken und bricht deshalb ab. Zurück zur MikOS-Vorgabe: ${apply_cmd:-mikos-look}"
+fi
 have pacman || die "pacman nicht gefunden – das Skript ist für Arch/CachyOS gedacht."
 if [[ "${XDG_CURRENT_DESKTOP:-}" != *KDE* ]]; then
   warn "Keine laufende Plasma-Sitzung erkannt – das Anwenden der Themes kann teilweise fehlschlagen."

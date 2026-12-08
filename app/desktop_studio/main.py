@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QApplication
 
 from . import paths
 from .layout import LayoutBackend
+from .mikos import MikosBackend
 from .wallpaper import WallpaperBackend
 
 APP_ID = "io.github.erebus04.desktopstudio"
@@ -29,11 +30,13 @@ def main() -> int:
 
     wallpaper = WallpaperBackend(app)
     layout = LayoutBackend(app)
+    mikos = MikosBackend(app)
 
     engine = QQmlApplicationEngine()
     ctx = engine.rootContext()
     ctx.setContextProperty("wallpaperBackend", wallpaper)
     ctx.setContextProperty("layoutBackend", layout)
+    ctx.setContextProperty("mikosBackend", mikos)
     ctx.setContextProperty("scriptsUrl", QUrl.fromLocalFile(str(paths.SCRIPTS_DIR)).toString())
     engine.load(QUrl.fromLocalFile(str(paths.QML_DIR / "Main.qml")))
     if not engine.rootObjects():

@@ -6,7 +6,7 @@ Kleine Kirigami-App (Python + PySide6), die die Skripte aus `../scripts/` unter 
 |------------|--------------|-------------------------------------------------------------------------|
 | Wallpaper  | funktioniert | Vorschau der Arch-Wallpaper in 32:9, eigenes Bild, Desktop + Sperrbildschirm + SDDM |
 | Layout     | funktioniert | Layouts aus `../layouts/` anwenden, „Rückgängig“ spielt die letzte Sicherung zurück |
-| Theme      | Platzhalter  | folgt in Schritt 6 mit eigenem Polkit-Helper                            |
+| Theme      | MikOS / Platzhalter | auf MikOS: Vorgaben anzeigen, MikOS-Design wiederherstellen; sonst folgt Schritt 6 mit Polkit-Helper |
 
 ## Starten
 
@@ -31,6 +31,7 @@ Kirigami-Module des Systems.
 - Die Wallpaper-Auswahl kommt direkt aus dem `CATALOG` in `scripts/ultrawide-wallpaper.sh`:
   ein neuer Eintrag dort erscheint automatisch in der App.
 - Vorschaubilder landen in `~/.cache/desktop-studio/thumbs/`.
+- Auf MikOS liest die App `/usr/share/mikos/defaults.conf` und richtet sich danach (siehe `../docs/MIKOS-ABGLEICH.md`).
 
 ## Aufbau
 
@@ -43,6 +44,7 @@ app/
     runner.py          führt Skripte aus, sudo über askpass
     wallpaper.py       Katalog, Vorschaubilder, Aufruf ultrawide-wallpaper.sh
     layout.py          Layout-Liste, Aufruf apply-layout.sh
+    mikos.py           liest /usr/share/mikos/defaults.conf, MikOS-Befehle
     paths.py           Pfade (DESKTOP_STUDIO_ROOT für ein späteres Paket)
     qml/               Main, WallpaperPage, LayoutPage, ThemePage, LogView
 ```

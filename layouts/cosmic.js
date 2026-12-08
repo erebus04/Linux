@@ -1,6 +1,10 @@
 // Layout "COSMIC-Stil" – für 5120x1440 (32:9)
 // Leiste oben mit Arbeitsflächen links, Uhr mittig, Tray rechts; Dock unten mittig, weicht Fenstern aus.
 // Anwenden: scripts/apply-layout.sh cosmic
+// START_ICON wird auf MikOS durch das MikOS-Logo ersetzt (apply-layout.sh).
+
+// Icon des Startknopfs
+var START_ICON = "view-app-grid-symbolic";
 
 panels().forEach(function (p) { p.remove(); });
 
@@ -30,7 +34,7 @@ dock.floating = true;
 
 var menu = dock.addWidget("org.kde.plasma.kickerdash");
 menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "view-app-grid-symbolic");
+menu.writeConfig("icon", START_ICON);
 
 dock.addWidget("org.kde.plasma.marginsseparator");
 

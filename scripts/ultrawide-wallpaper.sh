@@ -11,6 +11,9 @@
 #    ./ultrawide-wallpaper.sh 2            # Nummer aus der Liste
 #    ./ultrawide-wallpaper.sh split        # Name aus der Liste
 #    ./ultrawide-wallpaper.sh ~/Bilder/x.jpg   # beliebiges eigenes Bild
+#    ./ultrawide-wallpaper.sh mikos        # MikOS-Vorgabe (nur auf MikOS)
+#
+#  Auf MikOS (/usr/share/mikos/defaults.conf vorhanden) wird der Anmeldebildschirm nie verändert.
 #
 #  Optionen:
 #    --size BxH      Zielauflösung (Standard: 5120x1440)
@@ -36,6 +39,8 @@ OUT_DIR="${HOME}/.local/share/wallpapers/ultrawide"
 SDDM_THEME=/usr/share/sddm/themes/silent
 SDDM_BASE_PRESET="nord"                              # Vorlage für das eigene Preset
 SDDM_PRESET="nord-custom"                            # wird angelegt/aktualisiert
+# MikOS-Vorgaben (Format und Regeln: docs/VORGABEN.md im mikos-Repo)
+MIKOS_DEFAULTS="${DESKTOP_STUDIO_MIKOS_DEFAULTS:-/usr/share/mikos/defaults.conf}"
 
 # Auswahl: Name | Beschreibung | vertikale Verschiebung des Ausschnitts (px, bezogen auf Zielbreite)
 CATALOG=(
@@ -57,7 +62,7 @@ warn() { printf '%s  ! %s%s\n' "${C_Y}" "$*" "${C_0}"; }
 die()  { printf '%s  ✘ %s%s\n' "${C_R}" "$*" "${C_0}" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 ask()  { local a; read -r -p "  $1 [j/N] " a; [[ "${a,,}" == j* || "${a,,}" == y* ]]; }
-usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
+usage() { sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 
 # Setzt "key = value" innerhalb einer [Sektion] einer INI-Datei (legt fehlendes an).
 set_ini() {
@@ -92,6 +97,14 @@ make_wallpaper() {
   fi
 }
 
+# Liest einen Wert aus der MikOS-Vorgaben-Datei (KEY="Wert" oder KEY=Wert).
+mikos_value() {
+  sed -n "s/^[[:space:]]*$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}[[:space:]]*\$/\1/p" "$MIKOS_DEFAULTS" | tail -n1
+}
+
+# Ein Plasma-Wallpaper-Paket (Ordner mit contents/images), z. B. /usr/share/wallpapers/MikOS
+is_wp_pkg() { [[ -d "$1/contents/images" ]]; }
+
 # ----------------------------------------------------------------------------
 # Argumente
 # ----------------------------------------------------------------------------
@@ -115,63 +128,114 @@ done
 [[ $EUID -ne 0 ]] || die "Bitte als normaler Benutzer starten."
 
 # ----------------------------------------------------------------------------
-# Pakete
+# MikOS: Vorgaben lesen, nichts verbiegen
 # ----------------------------------------------------------------------------
-step "Pakete prüfen"
-NEED=()
-have magick || NEED+=(imagemagick)
-[[ -d "$SRC_DIR" ]] || NEED+=(archlinux-wallpaper)
-if ((${#NEED[@]})); then
-  sudo pacman -S --needed --noconfirm "${NEED[@]}"
+IS_MIKOS=0; MIKOS_WP_PATH=""; MIKOS_WP_NAME=""
+if [[ -r "$MIKOS_DEFAULTS" ]]; then
+  IS_MIKOS=1
+  MIKOS_WP_PATH="$(mikos_value WALLPAPER_PATH)"
+  MIKOS_WP_NAME="$(mikos_value WALLPAPER_NAME)"
+  if ((DO_SDDM)); then
+    DO_SDDM=0
+    warn "MikOS: Der Anmeldebildschirm gehört mikos-sddm und wird nicht verändert"
+  fi
 fi
-ok "imagemagick und archlinux-wallpaper vorhanden"
 
 # ----------------------------------------------------------------------------
 # Auswahl
 # ----------------------------------------------------------------------------
 step "Wallpaper wählen"
-SRC=""; NAME=""; SHIFT=0
-if [[ -n "$CHOICE" && -f "$CHOICE" ]]; then
-  SRC="$(realpath "$CHOICE")"; NAME="$(basename "${SRC%.*}")"
-else
+SRC=""; NAME=""; SHIFT=0; PKG_DIR=""
+
+pick_path() {   # eigenes Bild oder Wallpaper-Paket
+  if [[ -d "$1" ]] && is_wp_pkg "$1"; then
+    PKG_DIR="$(realpath "$1")"; NAME="$(basename "$PKG_DIR")"
+  elif [[ -f "$1" ]]; then
+    SRC="$(realpath "$1")"; NAME="$(basename "${SRC%.*}")"
+  fi
+}
+
+[[ -n "$CHOICE" ]] && pick_path "$CHOICE"
+if [[ -z "$SRC$PKG_DIR" ]]; then
   if [[ -z "$CHOICE" ]]; then
+    if ((IS_MIKOS)) && [[ -n "$MIKOS_WP_PATH" ]]; then
+      printf '   %s0%s  %-10s %s\n' "$C_B" "$C_0" "mikos" "${MIKOS_WP_NAME:-MikOS} (MikOS-Vorgabe)"
+    fi
     i=1
     for e in "${CATALOG[@]}"; do
       IFS='|' read -r n d _ <<<"$e"
       printf '   %s%d%s  %-10s %s\n' "$C_B" "$i" "$C_0" "$n" "$d"; ((i++))
     done
     read -r -p "  Nummer oder Pfad zu eigenem Bild: " CHOICE
-    if [[ -f "$CHOICE" ]]; then SRC="$(realpath "$CHOICE")"; NAME="$(basename "${SRC%.*}")"; fi
+    pick_path "$CHOICE"
   fi
-  if [[ -z "$SRC" ]]; then
-    i=1
-    for e in "${CATALOG[@]}"; do
-      IFS='|' read -r n _ s <<<"$e"
-      if [[ "$CHOICE" == "$i" || "${CHOICE,,}" == "$n" ]]; then NAME="$n"; SHIFT="$s"; break; fi
-      ((i++))
-    done
-    [[ -n "$NAME" ]] || die "Ungültige Auswahl: '$CHOICE'"
-    SRC="$(ls "${SRC_DIR}/${NAME}".* 2>/dev/null | head -n1)"
-    [[ -f "$SRC" ]] || die "Datei für '$NAME' nicht in ${SRC_DIR} gefunden"
+  if [[ -z "$SRC$PKG_DIR" ]]; then
+    if [[ "${CHOICE,,}" == "mikos" || "$CHOICE" == "0" ]]; then
+      ((IS_MIKOS)) || die "'mikos' gibt es nur auf einem MikOS-System"
+      is_wp_pkg "$MIKOS_WP_PATH" || die "MikOS-Wallpaper nicht gefunden: ${MIKOS_WP_PATH:-(kein WALLPAPER_PATH)}"
+      PKG_DIR="$MIKOS_WP_PATH"; NAME="mikos"
+    else
+      i=1
+      for e in "${CATALOG[@]}"; do
+        IFS='|' read -r n _ s <<<"$e"
+        if [[ "$CHOICE" == "$i" || "${CHOICE,,}" == "$n" ]]; then NAME="$n"; SHIFT="$s"; break; fi
+        ((i++))
+      done
+      [[ -n "$NAME" ]] || die "Ungültige Auswahl: '$CHOICE'"
+    fi
   fi
 fi
-ok "Quelle: $SRC"
 
 # ----------------------------------------------------------------------------
-# Zuschneiden
+# Pakete
 # ----------------------------------------------------------------------------
-step "Auf ${SIZE} zuschneiden"
-mkdir -p "$OUT_DIR"
-OUT="${OUT_DIR}/${NAME}-${SIZE}.png"
-make_wallpaper "$SRC" "$OUT" "$SHIFT"
-ok "Erzeugt: $OUT"
+step "Pakete prüfen"
+NEED=()
+if [[ -z "$PKG_DIR" ]] || ((DO_SDDM)); then
+  have magick || NEED+=(imagemagick)
+fi
+if [[ -z "$SRC$PKG_DIR" && ! -d "$SRC_DIR" ]]; then
+  NEED+=(archlinux-wallpaper)
+fi
+if ((${#NEED[@]})); then
+  sudo pacman -S --needed --noconfirm "${NEED[@]}"
+fi
+ok "Benötigte Pakete vorhanden"
+
+if [[ -z "$SRC$PKG_DIR" ]]; then
+  SRC="$(find "$SRC_DIR" -maxdepth 1 -name "${NAME}.*" -print -quit 2>/dev/null)"
+  [[ -f "$SRC" ]] || die "Datei für '$NAME' nicht in ${SRC_DIR} gefunden"
+fi
+ok "Quelle: ${PKG_DIR:-$SRC}"
+
+# ----------------------------------------------------------------------------
+# Zuschneiden (nicht nötig für Wallpaper-Pakete – Plasma wählt die passende Größe selbst)
+# ----------------------------------------------------------------------------
+OUT=""
+if [[ -n "$PKG_DIR" ]]; then
+  DESKTOP_TARGET="${PKG_DIR}/"
+  if ((DO_SDDM)); then   # SDDM braucht eine einzelne Bilddatei
+    SRC="$(find "${PKG_DIR}/contents/images" -maxdepth 1 -name "${SIZE}.*" -print -quit)"
+    [[ -n "$SRC" ]] || SRC="$(ls -S "${PKG_DIR}"/contents/images/* | head -n1)"
+  fi
+else
+  DESKTOP_TARGET=""
+fi
+if [[ -n "$SRC" ]]; then
+  step "Auf ${SIZE} zuschneiden"
+  mkdir -p "$OUT_DIR"
+  OUT="${OUT_DIR}/${NAME}-${SIZE}.png"
+  make_wallpaper "$SRC" "$OUT" "$SHIFT"
+  ok "Erzeugt: $OUT"
+fi
+[[ -n "$DESKTOP_TARGET" ]] || DESKTOP_TARGET="$OUT"
 
 # ----------------------------------------------------------------------------
 # Desktop + Sperrbildschirm
 # ----------------------------------------------------------------------------
 if ((DO_DESKTOP)); then
   step "Desktop-Hintergrund"
-  if have plasma-apply-wallpaperimage && plasma-apply-wallpaperimage "$OUT" >/dev/null 2>&1; then
+  if have plasma-apply-wallpaperimage && plasma-apply-wallpaperimage "$DESKTOP_TARGET" >/dev/null 2>&1; then
     ok "Desktop-Hintergrund gesetzt (alle Bildschirme/Aktivitäten)"
   else
     warn "plasma-apply-wallpaperimage fehlgeschlagen – läuft eine Plasma-Sitzung?"
@@ -183,7 +247,7 @@ if ((DO_LOCK)); then
   if have kwriteconfig6; then
     for k in Image PreviewImage; do
       kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper \
-        --group org.kde.image --group General --key "$k" "file://${OUT}"
+        --group org.kde.image --group General --key "$k" "file://${DESKTOP_TARGET}"
     done
     kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
     ok "Sperrbildschirm-Hintergrund gesetzt"
@@ -238,6 +302,6 @@ if ((DO_SDDM)); then
 fi
 
 step "Fertig"
-echo "  Wallpaper: $OUT"
+echo "  Wallpaper: ${DESKTOP_TARGET}"
 ((DO_SDDM)) && echo "  SDDM-Hintergrund greift beim nächsten Login (oder mit --test vorab ansehen)."
 exit 0

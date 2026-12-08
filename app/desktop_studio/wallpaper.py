@@ -10,7 +10,7 @@ from pathlib import Path
 from PySide6.QtCore import Property, QObject, Qt, QUrl, Signal, Slot
 from PySide6.QtGui import QImage
 
-from . import paths
+from . import mikos, paths
 from .runner import ScriptRunner
 
 SCRIPT = paths.SCRIPTS_DIR / "ultrawide-wallpaper.sh"
@@ -71,6 +71,7 @@ class WallpaperBackend(QObject):
         self._runner.finished.connect(lambda _code: self.refresh())
         self._items: list[dict] = []
         self._installed = False
+        self._mikos = False
         self.refresh()
 
     def _get_items(self) -> list:
@@ -82,7 +83,11 @@ class WallpaperBackend(QObject):
     def _get_runner(self) -> QObject:
         return self._runner
 
+    def _get_mikos(self) -> bool:
+        return self._mikos
+
     items = Property("QVariantList", _get_items, notify=itemsChanged)
+    mikos = Property(bool, _get_mikos, notify=itemsChanged)
     sourceInstalled = Property(bool, _get_installed, notify=itemsChanged)
     runner = Property(QObject, _get_runner, constant=True)
 
@@ -90,6 +95,19 @@ class WallpaperBackend(QObject):
     def refresh(self) -> None:
         items = []
         self._installed = paths.WALLPAPER_SRC.is_dir()
+        values = mikos.defaults()
+        self._mikos = bool(values)
+        if self._mikos:
+            # MikOS: die Vorgabe zuerst; ausgewählt wird sie über den Namen "mikos"
+            preview = ""
+            image = mikos.wallpaper_image(values.get("WALLPAPER_PATH", ""))
+            if image:
+                thumb = paths.CACHE_DIR / "thumbs" / f"mikos_{image.stem}_{int(image.stat().st_mtime)}.png"
+                if thumb.is_file() or make_thumbnail(image, 0, thumb):
+                    preview = QUrl.fromLocalFile(str(thumb)).toString()
+            items.append({"name": "mikos",
+                          "description": f"{values.get('WALLPAPER_NAME', 'MikOS')} – MikOS-Vorgabe",
+                          "preview": preview})
         for entry in read_catalog():
             preview = ""
             src = find_source(entry["name"])
@@ -110,6 +128,8 @@ class WallpaperBackend(QObject):
         """target ist ein Name aus dem Katalog oder ein Pfad zu einem eigenen Bild."""
         if not target:
             return False
+        if self._mikos:
+            sddm = False   # Anmeldebildschirm gehört auf MikOS dem Paket mikos-sddm
         args = [target, "--blur", str(int(blur)), "--dim", f"{dim:.2f}"]
         if not desktop:
             args.append("--no-desktop")

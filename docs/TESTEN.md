@@ -5,8 +5,10 @@ Anleitung für den ersten Test der App **Desktop Studio** auf einem Rechner mit
 
 **Stand der Prüfung.** Vorab geprüft sind: die Syntax aller Skripte und
 QML-Dateien, die Python-Backends, die Vorschaubilder (inklusive des
-verschobenen Ausschnitts bei „geolanes“) und der Aufruf der Skripte samt
-Protokoll. Nicht prüfbar war bisher alles, was eine laufende Plasma-Sitzung
+verschobenen Ausschnitts bei „geolanes“), der Aufruf der Skripte samt
+Protokoll und das Verhalten mit der echten MikOS-Vorgaben-Datei (Erkennung,
+Werte auf der Theme-Seite, Wallpaper „mikos“, Startknopf in den Layouts,
+Abbruch von `colloid-nord-setup.sh`). Nicht prüfbar war bisher alles, was eine laufende Plasma-Sitzung
 braucht: das Fenster selbst, das Setzen von Wallpaper und Sperrbildschirm, die
 Layouts und der Passwortdialog. Dort sind Fehler beim ersten Lauf möglich –
 bitte die Protokolle aufheben (siehe [Was ich zur Fehlersuche brauche](#was-ich-zur-fehlersuche-brauche)).
@@ -21,16 +23,18 @@ zuletzt der Anmeldebildschirm.
 grep -E '^(NAME|ID)=' /etc/os-release           # muss CachyOS zeigen
 echo $XDG_CURRENT_DESKTOP                       # sollte KDE zeigen
 pacman -Qq | grep '^mikos-'                     # MikOS-Pakete installiert?
+ls -l /usr/share/mikos/defaults.conf            # MikOS-Vorgaben vorhanden?
 pacman -Q sddm plasma-login-manager 2>&1
 ```
 
 - [ ] Es ist CachyOS mit KDE Plasma
 
-Die Ausgabe der letzten beiden Zeilen bitte notieren. **Sind MikOS-Pakete
-installiert**, gilt für den Anmeldebildschirm das MikOS-Preset. Dann in
-Schritt 5 den Haken „Anmeldebildschirm (SilentSDDM)“ entfernen und Schritt 7
-überspringen – sonst würde die App die Einstellung von `mikos-sddm`
-überschreiben.
+Die Ausgabe bitte notieren. **Ist `/usr/share/mikos/defaults.conf` vorhanden**,
+erkennt Desktop Studio MikOS und richtet sich nach dessen Vorgaben: Der
+Anmeldebildschirm bleibt unangetastet, die Theme-Seite zeigt die MikOS-Werte,
+und Wallpaper und Layout bieten „mikos“ als Vorgabe an. Dann gelten zusätzlich
+die mit **MikOS** markierten Punkte, Schritt 7 entfällt, und Schritt 8a kommt
+dazu. Details: [MIKOS-ABGLEICH.md](MIKOS-ABGLEICH.md).
 
 ## 1. Sicherung anlegen
 
@@ -112,8 +116,9 @@ ist eine fehlende Kirigami- oder PySide6-Installation (Schritt 3).
 Beim allerersten Start fehlt meist das Paket `archlinux-wallpaper`. Die Seite
 zeigt dann einen Hinweis und Platzhalter statt Vorschaubildern.
 
-1. „small“ auswählen (ist vorausgewählt).
-2. Den Haken **„Anmeldebildschirm (SilentSDDM)“ entfernen** – der kommt erst in Schritt 7.
+1. „small“ auswählen (ohne MikOS vorausgewählt).
+2. Den Haken **„Anmeldebildschirm (SilentSDDM)“ entfernen** – der kommt erst in
+   Schritt 7. Auf MikOS ist er gar nicht da.
 3. *Anwenden* klicken.
 
 Fehlt `archlinux-wallpaper`, erscheint ein KDE-Dialog für das sudo-Passwort.
@@ -124,6 +129,10 @@ Das Protokoll unten in der Seite zeigt jeden Schritt.
 - [ ] Vorschaubilder erscheinen danach für alle sechs Wallpaper im 32:9-Format
 - [ ] Desktop-Hintergrund ist „small“, ohne Ränder und unverzerrt
 - [ ] Sperrbildschirm (Meta+L) zeigt dasselbe Bild
+- [ ] **MikOS:** Hinweis „Der Anmeldebildschirm gehört zu MikOS …“ oben; kein Haken
+      und keine Regler für den Anmeldebildschirm
+- [ ] **MikOS:** erster Eintrag ist „mikos“ mit Gipfel-Vorschau und vorausgewählt;
+      *Anwenden* setzt wieder das MikOS-Wallpaper
 
 Dann ein eigenes Bild ausprobieren: *Eigenes Bild …* → beliebiges Foto wählen →
 Haken wie oben → *Anwenden*.
@@ -135,7 +144,7 @@ Haken wie oben → *Anwenden*.
 
 Seite *Layout* öffnen. Die App sichert vor jedem Wechsel automatisch.
 
-1. „Fokus“ auswählen → *Anwenden*.
+1. „Fokus“ auswählen → *Anwenden*. (Auf MikOS ist „MikOS-Standard“ vorausgewählt.)
 
 - [ ] Protokoll zeigt „Sicherung: …“ und „Layout 'fokus' angewendet“
 - [ ] Oben eine schmale Leiste: Startmenü, Arbeitsflächen, Uhr mittig, Systemabschnitt rechts
@@ -152,6 +161,9 @@ Optional die anderen drei Layouts nacheinander anwenden und jeweils mit
 - [ ] COSMIC-Stil: Leiste oben, Dock unten mittig, das Fenstern ausweicht
 - [ ] Deepin-Stil: nur ein schwebendes Dock unten mit Uhr und Systemabschnitt
 - [ ] Klassisch: eine Leiste unten über die volle Breite
+- [ ] **MikOS:** In allen vier Layouts zeigt der Startknopf das Gipfel-Logo
+- [ ] **MikOS:** „MikOS-Standard“ → *Anwenden* stellt die MikOS-Leiste her
+      (Protokoll zeigt `mikos-look --layout`)
 
 ## 7. Anmeldebildschirm (nur ohne MikOS)
 
@@ -183,10 +195,32 @@ Nach dem Neustart:
 - [ ] Anmeldebildschirm zeigt das gewählte Wallpaper
 - [ ] Anmeldung klappt
 
-## 8. Theme-Seite
+## 8. Theme-Seite (ohne MikOS)
 
 - [ ] Seite *Theme* zeigt den Hinweis „Theme-Einrichtung folgt in Schritt 6“
 - [ ] *Skript-Ordner öffnen* öffnet `~/Linux/scripts` in Dolphin
+
+## 8a. Theme-Seite und Gegenproben (nur MikOS)
+
+- [ ] Seite *Theme* zeigt „MikOS-Vorgaben“: Farbschema `ColloidDarkNord`,
+      Fensterdekoration Plastik, Startbild nach der Anmeldung „keines“,
+      Anwendungsstil Kvantum, Akzentfarbe Eisblau
+- [ ] *Stand anzeigen* gibt die Ausgabe von `mikos-info` im Protokoll aus
+- [ ] *MikOS-Design wiederherstellen* läuft durch (`mikos-look`), die Leisten bleiben
+
+Gegenproben, nachdem in Schritt 5 und 6 Wallpaper und Layout geändert wurden:
+
+```bash
+mikos-look 2>&1 | tee ~/mikos-look-gegenprobe.log
+pacman -Qkk mikos-settings mikos-sddm mikos-theme-kde mikos-theme-gtk mikos-icons mikos-desktop
+ls /etc/sddm.conf.d/
+~/Linux/scripts/colloid-nord-setup.sh
+```
+
+- [ ] `mikos-look` meldet keine beiseitegelegten Dateien
+- [ ] `pacman -Qkk` meldet keine veränderten Dateien
+- [ ] In `/etc/sddm.conf.d/` liegt keine `zz-silent-theme.conf`
+- [ ] `colloid-nord-setup.sh` bricht sofort mit „MikOS erkannt …“ ab
 
 ## Wenn etwas schiefgeht
 
@@ -208,7 +242,12 @@ systemctl --user start plasma-plasmashell.service
 auf den Desktop → *Hintergrund und Desktop einrichten*.
 
 **Anmeldebildschirm ist falsch (ohne MikOS):** siehe Rückweg in Schritt 7.
-**Mit MikOS** stellt `sudo pacman -S mikos-sddm` den Originalzustand wieder her.
+**Mit MikOS** fasst die App den Anmeldebildschirm nicht an; sollte er trotzdem
+abweichen, stellt `sudo pacman -S mikos-sddm` den Originalzustand wieder her –
+und bitte melden, das wäre ein Fehler.
+
+**Design weicht auf MikOS ab:** auf der Seite *Theme* „MikOS-Design
+wiederherstellen“ oder im Terminal `mikos-look`.
 
 **System startet gar nicht:** im Limine-Menü den Snapshot „vor Desktop-Studio-Test“ wählen.
 

@@ -16,3 +16,6 @@ CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "de
 
 # Quelle der Arch-Wallpaper (Paket archlinux-wallpaper); zum Testen überschreibbar
 WALLPAPER_SRC = Path(os.environ.get("DESKTOP_STUDIO_WALLPAPER_SRC", "/usr/share/backgrounds/archlinux"))
+
+# MikOS-Vorgaben (Format und Regeln: docs/VORGABEN.md im mikos-Repo); zum Testen überschreibbar
+MIKOS_DEFAULTS = Path(os.environ.get("DESKTOP_STUDIO_MIKOS_DEFAULTS", "/usr/share/mikos/defaults.conf"))
