@@ -22,7 +22,7 @@ scripts/
 layouts/
   fokus.js  cosmic.js  deepin.js  klassisch.js
 app/                       Kirigami-App „Desktop Studio“ (Python + PySide6), siehe app/README.md
-docs/                      Testanleitung (TESTEN.md), Vorschaubilder
+docs/                      Testanleitung (TESTEN.md), Abgleich mit MikOS, Vorschaubilder
 ```
 
 ## Schnellstart
@@ -42,6 +42,8 @@ Alle Skripte laufen als normaler Benutzer und fragen `sudo` nur bei Bedarf ab.
 `colloid-nord-setup.sh` legt vorher einen Snapper-Snapshot an, wenn Snapper eingerichtet ist.
 
 Für den ersten Test der App: Schritt für Schritt mit Checkliste in [docs/TESTEN.md](docs/TESTEN.md).
+
+**MikOS:** Auf einem MikOS-System gibt MikOS die Grundeinstellungen vor; die App darf dort nichts verbiegen. Was dafür vor dem ersten MikOS-Release abzugleichen ist, steht in [docs/MIKOS-ABGLEICH.md](docs/MIKOS-ABGLEICH.md).
 
 ## Layouts
 
