@@ -5,7 +5,7 @@ import org.kde.kirigami as Kirigami
 Kirigami.ApplicationWindow {
     id: root
 
-    title: "Nord Desk"
+    title: "Desktop Studio"
     width: Kirigami.Units.gridUnit * 62
     height: Kirigami.Units.gridUnit * 42
     minimumWidth: Kirigami.Units.gridUnit * 36
@@ -22,7 +22,7 @@ Kirigami.ApplicationWindow {
         isMenu: false
         modal: false
         collapsible: true
-        title: "Nord Desk"
+        title: "Desktop Studio"
         titleIcon: "preferences-desktop-theme-global"
 
         actions: [

@@ -21,7 +21,7 @@ scripts/
   apply-layout.sh          Plasma-Layout anwenden, sichern, wiederherstellen
 layouts/
   fokus.js  cosmic.js  deepin.js  klassisch.js
-app/                       Kirigami-App „Nord Desk“ (Python + PySide6), siehe app/README.md
+app/                       Kirigami-App „Desktop Studio“ (Python + PySide6), siehe app/README.md
 docs/                      Vorschaubilder
 ```
 
@@ -52,7 +52,7 @@ Alle Skripte laufen als normaler Benutzer und fragen `sudo` nur bei Bedarf ab.
 
 Layouts sind kurze Skripte für die Plasma-Scripting-API. Neue Layouts lassen sich
 in der Desktop-Shell-Skriptkonsole testen (`plasma-interactiveconsole`).
-Sicherungen landen unter `~/.local/share/nord-desk/layout-backups/` (die letzten 10).
+Sicherungen landen unter `~/.local/share/desktop-studio/layout-backups/` (die letzten 10).
 
 ## Quellen und Dank
 

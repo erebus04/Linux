@@ -19,8 +19,8 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 def _shim_dir() -> Path | None:
     """Verzeichnis mit dem sudo-Hilfsskript, nur für den aktuellen Benutzer lesbar."""
     runtime = os.environ.get("XDG_RUNTIME_DIR")
-    base = Path(runtime) if runtime and Path(runtime).is_dir() else Path(tempfile.mkdtemp(prefix="nord-desk-"))
-    shim_dir = base / "nord-desk-bin"
+    base = Path(runtime) if runtime and Path(runtime).is_dir() else Path(tempfile.mkdtemp(prefix="desktop-studio-"))
+    shim_dir = base / "desktop-studio-bin"
     shim_dir.mkdir(mode=0o700, exist_ok=True)
     if shim_dir.stat().st_uid != os.getuid():
         return None

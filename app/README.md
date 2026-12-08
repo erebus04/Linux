@@ -1,4 +1,4 @@
-# Nord Desk – App
+# Desktop Studio – App
 
 Kleine Kirigami-App (Python + PySide6), die die Skripte aus `../scripts/` unter einer Oberfläche bündelt.
 
@@ -13,7 +13,7 @@ Kleine Kirigami-App (Python + PySide6), die die Skripte aus `../scripts/` unter 
 ```bash
 cd ~/Linux/app
 ./install-local.sh     # installiert fehlende Pakete und legt einen Starter im Menü an
-./nord-desk            # oder direkt aus dem Terminal starten
+./desktop-studio       # oder direkt aus dem Terminal starten
 ```
 
 Benötigte Pakete (alle aus den Arch-Quellen): `pyside6`, `kirigami`, `qqc2-desktop-style`,
@@ -23,24 +23,24 @@ Kirigami-Module des Systems.
 
 ## Wie es funktioniert
 
-- Die Oberfläche (`nord_desk/qml/`) ruft Python-Backends auf (`wallpaper.py`, `layout.py`).
+- Die Oberfläche (`desktop_studio/qml/`) ruft Python-Backends auf (`wallpaper.py`, `layout.py`).
 - Die Backends starten die bekannten Skripte und zeigen deren Ausgabe im Protokoll an.
 - Braucht ein Skript `sudo`, fragt **ksshaskpass** das Passwort im KDE-Dialog ab.
 - Die Wallpaper-Auswahl kommt direkt aus dem `CATALOG` in `scripts/ultrawide-wallpaper.sh`:
   ein neuer Eintrag dort erscheint automatisch in der App.
-- Vorschaubilder landen in `~/.cache/nord-desk/thumbs/`.
+- Vorschaubilder landen in `~/.cache/desktop-studio/thumbs/`.
 
 ## Aufbau
 
 ```
 app/
-  nord-desk            Starter (Python-Modul aus dem Repo)
+  desktop-studio       Starter (Python-Modul aus dem Repo)
   install-local.sh     Abhängigkeiten + Menüeintrag
-  nord_desk/
+  desktop_studio/
     main.py            Qt-Anwendung, lädt qml/Main.qml
     runner.py          führt Skripte aus, sudo über askpass
     wallpaper.py       Katalog, Vorschaubilder, Aufruf ultrawide-wallpaper.sh
     layout.py          Layout-Liste, Aufruf apply-layout.sh
-    paths.py           Pfade (NORD_DESK_ROOT für ein späteres Paket)
+    paths.py           Pfade (DESKTOP_STUDIO_ROOT für ein späteres Paket)
     qml/               Main, WallpaperPage, LayoutPage, ThemePage, LogView
 ```

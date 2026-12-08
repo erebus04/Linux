@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Legt einen Starter im Anwendungsmenü an, der Nord Desk direkt aus diesem Repo startet.
+# Legt einen Starter im Anwendungsmenü an, der Desktop Studio direkt aus diesem Repo startet.
 # Entfernen: ./install-local.sh --remove
 set -euo pipefail
 here="$(dirname "$(readlink -f "$0")")"
-target="${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.erebus04.norddesk.desktop"
+target="${XDG_DATA_HOME:-$HOME/.local/share}/applications/io.github.erebus04.desktopstudio.desktop"
 
 if [[ "${1:-}" == "--remove" ]]; then
   rm -f "$target" && echo "Starter entfernt: $target"
@@ -23,9 +23,9 @@ mkdir -p "$(dirname "$target")"
 cat > "$target" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Nord Desk
-Comment=Wallpaper, Layout und Theme für den Nord-Desktop
-Exec=${here}/nord-desk
+Name=Desktop Studio
+Comment=Wallpaper, Layout und Theme für KDE Plasma
+Exec=${here}/desktop-studio
 Icon=preferences-desktop-theme-global
 Categories=Settings;DesktopSettings;Qt;KDE;
 Terminal=false

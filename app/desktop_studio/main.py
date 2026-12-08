@@ -13,12 +13,12 @@ from . import paths
 from .layout import LayoutBackend
 from .wallpaper import WallpaperBackend
 
-APP_ID = "io.github.erebus04.norddesk"
+APP_ID = "io.github.erebus04.desktopstudio"
 
 
 def main() -> int:
-    QApplication.setApplicationName("nord-desk")
-    QApplication.setApplicationDisplayName("Nord Desk")
+    QApplication.setApplicationName("desktop-studio")
+    QApplication.setApplicationDisplayName("Desktop Studio")
     QApplication.setOrganizationDomain("github.io")
     QApplication.setDesktopFileName(APP_ID)
     if not os.environ.get("QT_QUICK_CONTROLS_STYLE"):

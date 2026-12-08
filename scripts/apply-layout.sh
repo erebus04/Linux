@@ -14,7 +14,7 @@
 set -Eeuo pipefail
 
 LAYOUT_DIR="$(cd "$(dirname "$(realpath "$0")")/../layouts" && pwd)"
-BACKUP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nord-desk/layout-backups"
+BACKUP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/desktop-studio/layout-backups"
 CONF_FILES=(plasma-org.kde.plasma.desktop-appletsrc plasmashellrc)
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
